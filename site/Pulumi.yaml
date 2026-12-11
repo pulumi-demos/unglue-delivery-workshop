@@ -1,0 +1,6 @@
+name: acme-site
+description: A one-page static site on AWS, Azure or GCP, deployed by Pulumi Delivery.
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
