@@ -78,7 +78,7 @@ function awsSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResource
 
     new aws.s3.BucketObjectv2(`${name}-index`, {
         bucket: bucket.id,
-        key: "index.htm",
+        key: "index.html",
         content: args.html,
         contentType: "text/html",
         cacheControl: "no-cache",
