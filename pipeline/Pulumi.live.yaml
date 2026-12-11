@@ -1,10 +1,11 @@
 config:
   acme-release:repository: pulumi-demos/unglue-delivery-workshop
+  acme-release:branch: live
   acme-release:devStack: acme-site/live-dev
   acme-release:prodStack: acme-site/live-prod
   acme-release:approvers:
     - wladi
   delivery:source:
     url: https://github.com/pulumi-demos/unglue-delivery-workshop
-    branch: main
+    branch: live
     directory: pipeline

@@ -3,14 +3,15 @@ import * as delivery from "@pulumi/delivery";
 
 const config = new pulumi.Config();
 const repository = config.require("repository"); // owner/name on GitHub
+const branch = config.get("branch") ?? "main";
 const devStack = config.require("devStack"); // acme-site/dev
 const prodStack = config.require("prodStack"); // acme-site/prod
 const approvers = config.getObject<string[]>("approvers") ?? [];
 
-// Every push to main that touches the site or the pipeline starts a run.
+// Every push to the branch that touches the site or the pipeline starts a run.
 const repo = new delivery.GitHubSource("repo", {
     repository,
-    branch: "main",
+    branch,
     trigger: { paths: ["site/**", "pipeline/**"] },
 });
 
