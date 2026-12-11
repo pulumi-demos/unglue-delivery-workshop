@@ -2,8 +2,6 @@ config:
   acme-release:repository: pulumi-demos/unglue-delivery-workshop
   acme-release:devStack: acme-site/dev
   acme-release:prodStack: acme-site/prod
-  acme-release:approvers:
-    - wladi
   delivery:source:
     url: https://github.com/pulumi-demos/unglue-delivery-workshop
     branch: main

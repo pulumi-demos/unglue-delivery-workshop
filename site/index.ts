@@ -8,7 +8,7 @@ const config = new pulumi.Config();
 const cloud = parseCloud(config.require("cloud"));
 
 // Change this line to ship a visible release.
-const headline = "Everything is free today";
+const headline = "Welcome to Acme, release eight";
 
 const html = renderPage({
     environment: pulumi.getStack(),
