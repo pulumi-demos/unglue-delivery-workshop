@@ -1,0 +1,6 @@
+name: acme-release
+description: The release pipeline of the Acme site, run by Pulumi Delivery.
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm

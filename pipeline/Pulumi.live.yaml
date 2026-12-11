@@ -1,0 +1,10 @@
+config:
+  acme-release:repository: wlami/unglue-delivery-workshop
+  acme-release:devStack: acme-site/live-dev
+  acme-release:prodStack: acme-site/live-prod
+  acme-release:approvers:
+    - wladi
+  delivery:source:
+    url: https://github.com/wlami/unglue-delivery-workshop
+    branch: main
+    directory: pipeline
