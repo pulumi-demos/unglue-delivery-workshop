@@ -1,0 +1,17 @@
+# AWS credentials for the site stacks, through OIDC.
+# Set up the trust first: https://www.pulumi.com/docs/esc/environments/configuring-oidc/aws/
+# The trust subject is this environment: pulumi:environments:org:<your org>:env:acme-site/aws
+values:
+  aws:
+    login:
+      fn::open::aws-login:
+        oidc:
+          duration: 1h
+          roleArn: arn:aws:iam::<account id>:role/<role name>
+          sessionName: acme-site
+  environmentVariables:
+    AWS_ACCESS_KEY_ID: ${aws.login.accessKeyId}
+    AWS_SECRET_ACCESS_KEY: ${aws.login.secretAccessKey}
+    AWS_SESSION_TOKEN: ${aws.login.sessionToken}
+  pulumiConfig:
+    aws:region: us-east-1

@@ -1,0 +1,15 @@
+# GCP credentials for the site stacks, through OIDC (workload identity federation).
+# Set up the trust first: https://www.pulumi.com/docs/esc/environments/configuring-oidc/gcp/
+# The trust subject is this environment: pulumi:environments:org:<your org>:env:acme-site/gcp
+values:
+  gcp:
+    login:
+      fn::open::gcp-login:
+        project: <project number>
+        oidc:
+          workloadPoolId: <pool id>
+          providerId: <provider id>
+          serviceAccount: <service account email>
+  environmentVariables:
+    GOOGLE_PROJECT: <project id>
+    GOOGLE_OAUTH_ACCESS_TOKEN: ${gcp.login.accessToken}

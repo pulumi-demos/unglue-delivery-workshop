@@ -1,0 +1,6 @@
+environment:
+  - cloud-access/aws-oidc
+config:
+  acme-site:cloud: aws
+  acme-site:headline: Welcome to Acme
+
