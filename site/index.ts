@@ -10,7 +10,7 @@ const infra = new pulumi.StackReference("infra", {
 });
 
 // Change this line to ship a visible release.
-const headline = "Welcome to Acme, release eight";
+const headline = "Welcome to Acme, release ten";
 
 const html = renderPage({
     environment: pulumi.getStack(),
