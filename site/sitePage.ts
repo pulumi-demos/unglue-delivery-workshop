@@ -30,7 +30,7 @@ export class SitePage extends pulumi.ComponentResource {
             case "aws":
                 new aws.s3.BucketObjectv2(name, {
                     bucket: t.bucket,
-                    key: "index.html",
+                    key: "index.htm",
                     content: args.html,
                     contentType: "text/html",
                     cacheControl: "no-cache",
