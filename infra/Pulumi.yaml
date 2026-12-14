@@ -1,0 +1,6 @@
+name: acme-infra
+description: Shared infrastructure of the Acme site - the public bucket on AWS, Azure or GCP.
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm

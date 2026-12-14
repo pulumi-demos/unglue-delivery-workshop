@@ -3,6 +3,8 @@ config:
   acme-release:branch: live
   acme-release:devStack: acme-site/live-dev
   acme-release:prodStack: acme-site/live-prod
+  acme-release:devInfraStack: acme-infra/live-dev
+  acme-release:prodInfraStack: acme-infra/live-prod
   acme-release:approvers:
     - wladi
   delivery:source:

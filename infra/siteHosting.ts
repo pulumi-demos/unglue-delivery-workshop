@@ -15,43 +15,52 @@ export function parseCloud(value: string): Cloud {
     return value as Cloud;
 }
 
-export interface StaticSiteArgs {
+/** Where the app puts its page. The site stack reads this through a stack reference. */
+export type HostingTarget =
+    | { cloud: "aws"; bucket: string }
+    | { cloud: "azure"; resourceGroupName: string; accountName: string; container: string }
+    | { cloud: "gcp"; bucket: string };
+
+export interface SiteHostingArgs {
     /** Which cloud hosts the site. */
     cloud: Cloud;
-    /** The HTML of the one page, served as index.html. */
-    html: pulumi.Input<string>;
     /** GCP bucket location. AWS and Azure use the region or location of their provider. */
     location?: string;
 }
 
 /**
- * A one-page public website on S3, Azure Storage or Google Cloud Storage.
- * Only the resources of the chosen cloud are created. `url` is always https.
+ * The shared infrastructure of a one-page public website: a bucket on S3,
+ * a static website on Azure Storage, or a bucket on Google Cloud Storage.
+ * It holds no page. `url` is the https address the page will have.
  */
-export class StaticSite extends pulumi.ComponentResource {
+export class SiteHosting extends pulumi.ComponentResource {
     public readonly url: pulumi.Output<string>;
+    public readonly target: pulumi.Output<HostingTarget>;
 
-    constructor(name: string, args: StaticSiteArgs, opts?: pulumi.ComponentResourceOptions) {
-        super("acme:index:StaticSite", name, {}, opts);
+    constructor(name: string, args: SiteHostingArgs, opts?: pulumi.ComponentResourceOptions) {
+        super("acme:index:SiteHosting", name, {}, opts);
         const parent = { parent: this };
 
+        let hosting: { url: pulumi.Output<string>; target: pulumi.Output<HostingTarget> };
         switch (args.cloud) {
             case "aws":
-                this.url = awsSite(name, args, parent);
+                hosting = awsHosting(name, parent);
                 break;
             case "azure":
-                this.url = azureSite(name, args, parent);
+                hosting = azureHosting(name, parent);
                 break;
             case "gcp":
-                this.url = gcpSite(name, args, parent);
+                hosting = gcpHosting(name, args, parent);
                 break;
         }
+        this.url = hosting.url;
+        this.target = hosting.target;
 
-        this.registerOutputs({ url: this.url });
+        this.registerOutputs({ url: this.url, target: this.target });
     }
 }
 
-function awsSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResourceOptions): pulumi.Output<string> {
+function awsHosting(name: string, opts: pulumi.CustomResourceOptions) {
     const bucket = new aws.s3.Bucket(name, { forceDestroy: true }, opts);
 
     // New buckets block public access. Lift the block for this bucket only.
@@ -76,19 +85,14 @@ function awsSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResource
         }),
     }, { ...opts, dependsOn: [publicAccess] });
 
-    new aws.s3.BucketObjectv2(`${name}-index`, {
-        bucket: bucket.id,
-        key: "index.html",
-        content: args.html,
-        contentType: "text/html",
-        cacheControl: "no-cache",
-    }, opts);
-
-    // The S3 website endpoint is http only. The REST endpoint serves https.
-    return pulumi.interpolate`https://${bucket.bucketRegionalDomainName}/index.html`;
+    return {
+        // The S3 website endpoint is http only. The REST endpoint serves https.
+        url: pulumi.interpolate`https://${bucket.bucketRegionalDomainName}/index.html`,
+        target: pulumi.output({ cloud: "aws" as const, bucket: bucket.bucket }),
+    };
 }
 
-function azureSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResourceOptions): pulumi.Output<string> {
+function azureHosting(name: string, opts: pulumi.CustomResourceOptions) {
     const group = new azure.resources.ResourceGroup(name, {}, opts);
 
     // Storage account names: 3 to 24 lowercase letters and digits. Autonaming adds a suffix.
@@ -104,19 +108,18 @@ function azureSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResour
         indexDocument: "index.html",
     }, opts);
 
-    new azure.storage.Blob(`${name}-index`, {
-        resourceGroupName: group.name,
-        accountName: account.name,
-        containerName: website.containerName, // always "$web"
-        blobName: "index.html",
-        source: pulumi.output(args.html).apply((html) => new pulumi.asset.StringAsset(html)),
-        contentType: "text/html",
-    }, opts);
-
-    return pulumi.interpolate`${account.primaryEndpoints.web}index.html`;
+    return {
+        url: pulumi.interpolate`${account.primaryEndpoints.web}index.html`,
+        target: pulumi.output({
+            cloud: "azure" as const,
+            resourceGroupName: group.name,
+            accountName: account.name,
+            container: website.containerName, // always "$web"
+        }),
+    };
 }
 
-function gcpSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResourceOptions): pulumi.Output<string> {
+function gcpHosting(name: string, args: SiteHostingArgs, opts: pulumi.CustomResourceOptions) {
     const bucket = new gcp.storage.Bucket(name, {
         location: args.location ?? "EU",
         uniformBucketLevelAccess: true,
@@ -129,13 +132,8 @@ function gcpSite(name: string, args: StaticSiteArgs, opts: pulumi.CustomResource
         role: "roles/storage.objectViewer",
     }, opts);
 
-    new gcp.storage.BucketObject(`${name}-index`, {
-        bucket: bucket.name,
-        name: "index.html",
-        content: args.html,
-        contentType: "text/html",
-        cacheControl: "no-store",
-    }, opts);
-
-    return pulumi.interpolate`https://storage.googleapis.com/${bucket.name}/index.html`;
+    return {
+        url: pulumi.interpolate`https://storage.googleapis.com/${bucket.name}/index.html`,
+        target: pulumi.output({ cloud: "gcp" as const, bucket: bucket.name }),
+    };
 }

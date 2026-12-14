@@ -2,9 +2,12 @@ config:
   acme-release:repository: pulumi-demos/unglue-delivery-workshop
   acme-release:devStack: acme-site/dev
   acme-release:prodStack: acme-site/prod
+  acme-release:devInfraStack: acme-infra/dev
+  acme-release:prodInfraStack: acme-infra/prod
   acme-release:approvers:
     - wladi
   delivery:source:
     url: https://github.com/pulumi-demos/unglue-delivery-workshop
     branch: main
     directory: pipeline
+  acme-release:healthUrl: https://acme-site-75ed52d.s3.us-east-1.amazonaws.com/index.html

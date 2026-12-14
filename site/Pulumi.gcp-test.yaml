@@ -1,5 +1,2 @@
 environment:
   - default/gcp-oidc
-config:
-  acme-site:cloud: gcp
-

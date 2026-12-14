@@ -1,0 +1,5 @@
+environment:
+  - cloud-access/azure-oidc
+config:
+  acme-infra:cloud: azure
+  azure-native:location: westeurope
