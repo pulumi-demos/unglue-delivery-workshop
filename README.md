@@ -18,7 +18,7 @@ The website runs in your own cloud account: one bucket or storage account per en
 
 ## What you need
 
-- A Pulumi Cloud organization. Any edition works. Approval gates are available in the Pro and Enterprise editions; in the Free and Essentials editions the lab uses a manual gate.
+- A Pulumi Cloud organization. Any edition works. If your edition has no approval gates, leave out `approvers` in step 4 and the lab uses a manual gate.
 - The Pulumi CLI, v3.277.0 or later (`pulumi version`), and Node.js 22 or later.
 - A GitHub account, and the [Pulumi GitHub app](https://www.pulumi.com/docs/integrations/version-control/github-app/) installed for your Pulumi organization, with access to the repository you create in step 1.
 - An AWS account, an Azure subscription or a GCP project **where public buckets are allowed**. Company accounts often block them by policy (see [Troubleshooting](#troubleshooting)). A personal or sandbox account is easiest.
@@ -110,7 +110,7 @@ config:
   acme-release:devInfraStack: acme-infra/dev
   acme-release:prodInfraStack: acme-infra/prod
   acme-release:healthUrl: <the url output of acme-infra/dev>   # optional: remove it to skip the http check
-  acme-release:approvers:          # Pro and Enterprise editions. Remove these two lines to use a manual gate.
+  acme-release:approvers:          # Remove these two lines to use a manual gate instead.
     - <your Pulumi user name>
   delivery:source:
     url: https://github.com/<you>/my-release-pipeline
