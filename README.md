@@ -12,7 +12,7 @@ Plan about 45 minutes. Pulumi Delivery is in public preview.
 
 ## What it costs
 
-Pulumi Delivery costs $20 per active pipeline per month, the first pipeline is free on every edition, plus $0.01 per workflow minute. This lab uses one pipeline. A run takes a few workflow minutes.
+The lab uses one pipeline, and every edition includes one Delivery pipeline for free. Runs use workflow minutes. For current prices, see [pulumi.com/pricing](https://www.pulumi.com/pricing/).
 
 The website runs in your own cloud account: one bucket or storage account per environment, a few cents at most. Clean up at the end.
 
